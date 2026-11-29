@@ -45,16 +45,17 @@ make stress    # 3.8 million randomized cases
 | 1. Rapid prototype | Geofence engine, state machine and RGB alert on the **Nordic Thingy:91 X** | Done and measured in the field. Report: [`docs/poc-thingy91x/`](docs/poc-thingy91x/) |
 | 2. Custom PCB | 2-layer board, 5 schematic sheets, 64.4 × 88.8 mm | Designed, DRC with 0 violations, **not fabricated**. Outputs: [`hardware/pcb/`](hardware/pcb/) |
 | 3. Firmware port | Same code on the ESP32-S3 with its own GNSS, LoRa and IMU adapters | Pending. Only compile-checked for the ESP32-S3 |
-| 4. Fence from the cloud | Fence drawn in a local portal and delivered over LTE-M (nRF Cloud) | Host-tested and compiles. **Not run** on the board or against a cloud account |
+| 4. Fence from the cloud | Fence drawn in a local portal and delivered over LTE-M (nRF Cloud) | Host-tested and compiles. **Not run** on the board or against a cloud account. Own repository: [dr-vf-01-lte-fence-cloud-poc](https://github.com/JavierAndresMunozAriza/dr-vf-01-lte-fence-cloud-poc) |
 
 ## Standalone demos
 
-The two stages of the proof of concept are also published as small repositories that build and test on their own, each with continuous integration:
+The three stages of the proof of concept are also published as small repositories that build and test on their own, each with continuous integration. Each one is a frozen snapshot of its milestone, except the third, which keeps growing:
 
 | Repository | What it is |
 | :--- | :--- |
 | [dr-vf-01-geofence-alert-demo](https://github.com/JavierAndresMunozAriza/dr-vf-01-geofence-alert-demo) | Step 1: a simulated walk across a fence, shown as a color alert on the Thingy:91 X, with the raw log of the board |
 | [dr-vf-01-gnss-geofence-poc](https://github.com/JavierAndresMunozAriza/dr-vf-01-gnss-geofence-poc) | Step 2: the real GNSS receiver, a fence around the first fix, a demo mode and the Engineering Report, whose figures a script recomputes from the evidence |
+| [dr-vf-01-lte-fence-cloud-poc](https://github.com/JavierAndresMunozAriza/dr-vf-01-lte-fence-cloud-poc) | Step 3 (work in progress): modular firmware where the fence is drawn on a web map and delivered through nRF Cloud over LTE-M. The demo is verified on the board; the cloud link has not run yet |
 
 ## Results so far
 
