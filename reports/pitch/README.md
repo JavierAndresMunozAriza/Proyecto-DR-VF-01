@@ -1,6 +1,6 @@
 # Pitch deck
 
-Source of the 12-slide pitch of the PCB application note (Spanish, about 5 minutes and a half).
+Source of the 11-slide explanation of the PCB application note (9 slides of the note, 2 of pitch) (Spanish, about 6 minutes).
 
 ```bash
 latexmk -pdf main.tex     # pdfLaTeX with TeX Gyre Heros; images come from ../application_note_pcb/figures/
