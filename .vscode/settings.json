@@ -23,5 +23,6 @@
   ],
   "latex-workshop.latex.outDir": "output",
   "latex-workshop.latex.autoBuild.run": "onSave",
-  "latex-workshop.view.pdf.viewer": "tab"
+  "latex-workshop.view.pdf.viewer": "tab",
+  "cmake.sourceDirectory": "/home/xavi/Proyecto DR-VF-01/firmware"
 }

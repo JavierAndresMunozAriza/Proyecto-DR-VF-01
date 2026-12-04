@@ -1,5 +1,5 @@
 % ==============================================================================
-% DR-VF-01 pitch deck (Spanish), 10 slides, about 5 minutes.
+% DR-VF-01 explanation of the PCB application note (Spanish), 11 slides, about 6 minutes.
 % Build: latexmk -pdf main.tex   (pdfLaTeX with TeX Gyre Heros)
 % Fill in the three macros below to show the author line on the cover.
 % ==============================================================================
@@ -7,7 +7,7 @@
 
 \newcommand{\autor}{Javier Andres Muñoz Ariza}
 \newcommand{\curso}{Ingeniería Electrónica}
-\newcommand{\fecha}{26 de noviembre de 2026}
+\newcommand{\fecha}{4 de diciembre de 2026}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -119,17 +119,17 @@
   \txt{1.4}{1.55}{8}{\sz{7.5}{9}\bfseries}{amber}{NOTA DE APLICACIÓN}
   \txt{1.4}{2.1}{8.6}{\hfont\sz{44}{46}}{cream}{DR-VF-01}
   \fill[amber] (1.4,3.75) rectangle ++(2.2,0.09);
-  \txt{1.4}{4.15}{8.2}{\sz{15}{18.5}\bfseries}{cream}{Cerca virtual para ganado, sin alambre y sin red eléctrica}
-  \txt{1.4}{6.15}{8.2}{\sz{9.5}{12.5}}{steel}{Diseño de la PCB: de los requerimientos a las decisiones de diseño}
+  \txt{1.4}{4.15}{8.2}{\sz{15}{18.5}\bfseries}{cream}{Cómo funciona el hardware de un collar de cerca virtual para ganado}
+  \txt{1.4}{6.15}{8.2}{\sz{9.5}{12.5}}{steel}{Explicación de la nota de aplicación de la PCB}
   \ifx\autor\empty\else\txt{1.4}{7.6}{8.2}{\sz{8.5}{11}}{steel}{\autor\ · \curso\ · \fecha}\fi
   \draw[fill=carddark,draw=linedark,rounded corners=4pt] (10.35,0.95) rectangle (15.45,8.05);
   \node[inner sep=0pt] at (12.9,4.5) {\includegraphics[height=6.7cm]{pcb_3d_top.png}};
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 2 · need
+% ------------------------------------------------------------------ 2 · requirements
 \begin{frame}[plain]\slidebegin
   \bgrect{paper}
-  \eyebrow{amberdeep}{N · NECESIDAD · EL RETO DE DISEÑO}
+  \eyebrow{amberdeep}{NOTA DE APLICACIÓN · REQUERIMIENTOS}
   \slidetitle{ink}{Tres restricciones definen la placa: energía, radio y tamaño}
   \bigstat{1.1}{3.2}{4.3}{150 µA}{techo de consumo en sueño profundo (RNF-03)}{ink}
   \bigstat{5.85}{3.2}{4.3}{1–1,5 W}{de panel solar de 6 V para recargar la batería}{ink}
@@ -142,7 +142,7 @@
 % ------------------------------------------------------------------ 3 · architecture
 \begin{frame}[plain]\slidebegin
   \bgrect{navy}
-  \eyebrow{amber}{A · ENFOQUE · ARQUITECTURA}
+  \eyebrow{amber}{NOTA DE APLICACIÓN · DIAGRAMA DE BLOQUES}
   \slidetitle{cream}{La batería es el nodo central, con dos cargadores independientes}
   \bx{1.1}{3.1}{2.4}{Panel solar\\ 6 V}{}{}
   \bx{4.0}{3.1}{2.4}{\textbf{CN3791}\\ cargador solar}{}{}
@@ -166,10 +166,10 @@
   \footer{steel}{Fuente: nota de aplicación, sección 3}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 3b · the board
+% ------------------------------------------------------------------ 4 · the board
 \begin{frame}[plain]\slidebegin
   \bgrect{paper}
-  \eyebrow{amberdeep}{A · ENFOQUE · LA PLACA}
+  \eyebrow{amberdeep}{NOTA DE APLICACIÓN · COMPONENTES PRINCIPALES}
   \slidetitle{ink}{Cada bloque tiene su lugar en la placa}
   \node[inner sep=0pt,anchor=north west] at (1.1,2.95) {\includegraphics[height=5.0cm]{pcb_3d_top.png}};
   \pin{410}{100}{1}
@@ -187,10 +187,10 @@
   \footer{mute}{Fuente: nota de aplicación, sección 3 · vista 3D de Altium, 2535 × 3496 mil}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 4 · solar
+% ------------------------------------------------------------------ 5 · solar charger
 \begin{frame}[plain]\slidebegin
   \bgrect{paper}
-  \eyebrow{amberdeep}{A · ENFOQUE · DECISIÓN 1 · ENERGÍA}
+  \eyebrow{amberdeep}{NOTA DE APLICACIÓN · TEORÍA · CARGADOR SOLAR CN3791}
   \slidetitle{ink}{Un divisor de resistencias fija el punto de trabajo del panel en 6,03 V}
   \solarrow{2.95}{Punto del panel}{V = 1,205 × (1 + 400 kΩ / 100 kΩ)}{≈ 6,03 V}
   \solarrow{4.1}{Corriente de carga}{I = 120 mV / 0,47 Ω (R12)}{≈ 255 mA}
@@ -203,10 +203,27 @@
   \footer{mute}{Fuente: nota de aplicación, sección 4.1}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 5 · power
+% ------------------------------------------------------------------ 6 · USB charger and LDO
+\begin{frame}[plain]\slidebegin
+  \bgrect{paper}
+  \eyebrow{amberdeep}{NOTA DE APLICACIÓN · TEORÍA · CARGADOR USB Y REGULADOR}
+  \slidetitle{ink}{El cargador USB es lineal y el regulador se eligió por su consumo}
+  \solarrow{2.95}{Corriente USB}{R5 1,8 kΩ + R6 100 Ω = 1,9 kΩ}{≈ 480 mA}
+  \solarrow{4.1}{Calor del TP4056}{(5 − 3,7) V × 0,5 A (lineal)}{≈ 0,65 W}
+  \solarrow{5.25}{Calor del LDO}{TLV75733P: (4,2 − 3,3) V × 0,3 A}{≈ 0,27 W}
+  \solarrow{6.4}{Consumo del LDO}{TLV75733P frente al DS8570F8 (600 µA)}{25 µA, 24 veces menos}
+  \draw[fill=cardlight,draw=linelight,rounded corners=3pt] (9.7,2.95) rectangle (14.9,7.45);
+  \fill[amber] (9.7,2.95) rectangle ++(0.07,4.5);
+  \txt{10.1}{3.2}{4.5}{\sz{7.5}{9}\bfseries}{amberdeep}{POR QUÉ DOS CARGADORES}
+  \txt{10.1}{3.7}{4.5}{\sz{10}{13}\bfseries}{ink}{El TP4056 es lineal: disipa la diferencia de tensión por la corriente.}
+  \txt{10.1}{5.2}{4.5}{\sz{9}{11.5}}{mute}{A 500 mA la carga de 1500 mAh tarda al menos 3 h. Su regulación térmica protege el chip a 145 °C.}
+  \footer{mute}{Fuente: nota de aplicación, secciones 4.2 y 4.3}{}
+\slideend\end{frame}
+
+% ------------------------------------------------------------------ 7 · power budget
 \begin{frame}[plain]\slidebegin
   \bgrect{navy}
-  \eyebrow{amber}{A · ENFOQUE · DECISIÓN 2 · CONSUMO}
+  \eyebrow{amber}{NOTA DE APLICACIÓN · TEORÍA · CONSUMO Y AUTONOMÍA}
   \slidetitle{cream}{El sueño consume 124 µA, y tres piezas explican el 82 \%}
   \barrow{3.1}{MAX-M10S (GNSS)}{4.0}{46 µA}
   \barrow{3.7}{CN3791}{2.61}{30 µA}
@@ -227,10 +244,10 @@
   \footer{steel}{Fuente: nota de aplicación, secciones 4.4 y 4.5; valores típicos de datasheet}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 6 · radio and layout
+% ------------------------------------------------------------------ 8 · radio and layout
 \begin{frame}[plain]\slidebegin
   \bgrect{paper}
-  \eyebrow{amberdeep}{A · ENFOQUE · DECISIÓN 3 · RADIO Y LAYOUT}
+  \eyebrow{amberdeep}{NOTA DE APLICACIÓN · DISEÑO DE LA PCB}
   \slidetitle{ink}{Tres radios conviven en dos capas: microstrip de 50 Ω y zonificación}
   \rline{3.0}{1}{Línea de 50 Ω}{Microstrip de 53 mil sobre FR4 de 31,5 mil con plano de masa continuo: de 46 a 54 Ω con la tolerancia del fabricante.}
   \rline{4.85}{2}{Criterios de ubicación}{Parche GNSS en el lado opuesto al Wi-Fi y al LoRa; lazo del cargador solar lejos del GNSS y del cristal.}
@@ -241,52 +258,52 @@
   \footer{mute}{Fuente: nota de aplicación, sección 5}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 7 · firmware
+% ------------------------------------------------------------------ 9 · firmware and prototype validation
 \begin{frame}[plain]\slidebegin
   \bgrect{navy}
-  \eyebrow{amber}{A · ENFOQUE · DECISIÓN 4 · FIRMWARE}
-  \slidetitle{cream}{Un código base para dos placas: cambiar de placa es cambiar de adaptador}
-  \draw[fill=amber,draw=amber,rounded corners=3pt] (1.1,3.15) rectangle ++(13.8,1.95);
-  \txt{1.5}{3.4}{13}{\sz{7.5}{9}\bfseries}{navy}{COMPARTIDO}
-  \txt{1.5}{3.85}{12.9}{\sz{12}{15}\bfseries}{navy}{\texttt{geofence.c} en C puro · máquina de estados · lógica de alerta · registro de eventos}
-  \fwcard{1.1}{Thingy:91 X · prototipo}{GNSS dentro del módem nRF9151 y LTE-M. \texttt{geofence\_check()} tarda 350 µs con 4 vértices.}
-  \fwcard{8.2}{PCB · ESP32-S3}{MAX-M10S por UART, LoRa SX1262 por SPI, IMU y medidor de batería por I2C.}
-  \footer{steel}{Fuente: nota de aplicación, sección 6 · los 350 µs son de la Thingy:91 X}{}
+  \eyebrow{amber}{NOTA DE APLICACIÓN · FIRMWARE Y VALIDACIÓN}
+  \slidetitle{cream}{Un código base para dos placas, validado en un prototipo}
+  \draw[fill=amber,draw=amber,rounded corners=3pt] (1.1,2.85) rectangle ++(13.8,1.15);
+  \txt{1.5}{3.0}{13}{\sz{7.5}{9}\bfseries}{navy}{COMPARTIDO}
+  \txt{1.5}{3.4}{12.9}{\sz{9.5}{12}\bfseries}{navy}{\texttt{geofence.c} en C puro · máquina de estados · lógica de alerta · registro}
+  \card{1.1}{4.2}{6.7}{1.45}{carddark}{linedark}
+  \txt{1.45}{4.35}{6.0}{\sz{7.5}{9}\bfseries}{amber}{ADAPTADORES · PROTOTIPO}
+  \txt{1.45}{4.7}{6.0}{\sz{9}{11.5}}{cream}{Thingy:91 X: GNSS en el módem nRF9151 y LTE-M.}
+  \card{8.2}{4.2}{6.7}{1.45}{carddark}{linedark}
+  \txt{8.55}{4.35}{6.0}{\sz{7.5}{9}\bfseries}{amber}{ADAPTADORES · PCB}
+  \txt{8.55}{4.7}{6.0}{\sz{9}{11.5}}{cream}{ESP32-S3: MAX-M10S por UART, LoRa SX1262 por SPI, IMU y medidor por I2C.}
+  \fill[amber] (1.1,6.0) rectangle ++(3.1,0.05);
+  \txt{1.1}{6.15}{3.1}{\hfont\sz{20}{22}}{cream}{350 µs}
+  \txt{1.1}{6.85}{3.1}{\sz{8}{10}}{steel}{por llamada a \texttt{geofence\_check()} con 4 vértices}
+  \fill[amber] (4.65,6.0) rectangle ++(3.1,0.05);
+  \txt{4.65}{6.15}{3.1}{\hfont\sz{20}{22}}{cream}{833}
+  \txt{4.65}{6.85}{3.1}{\sz{8}{10}}{steel}{vértices hasta los 50 ms de RF-02}
+  \fill[amber] (8.2,6.0) rectangle ++(3.1,0.05);
+  \txt{8.2}{6.15}{3.1}{\hfont\sz{17}{22}}{cream}{2,0–2,6 m}
+  \txt{8.2}{6.85}{3.1}{\sz{8}{10}}{steel}{exactitud estimada por el receptor, 79 posiciones}
+  \fill[amber] (11.75,6.0) rectangle ++(3.1,0.05);
+  \txt{11.75}{6.15}{3.1}{\hfont\sz{20}{22}}{cream}{54–136 s}
+  \txt{11.75}{6.85}{3.1}{\sz{8}{10}}{steel}{primera posición en frío; tres arranques}
+  \footer{steel}{Fuente: nota de aplicación, secciones 6 y 7 · medido en el prototipo Thingy:91 X (nRF9151), no en la PCB}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 8 · validation
-\begin{frame}[plain]\slidebegin
-  \bgrect{paper}
-  \eyebrow{amberdeep}{A · ENFOQUE · VALIDACIÓN EN PROTOTIPO}
-  \slidetitle{ink}{El motor de geocerca y la cadena GNSS se validaron en un prototipo}
-  \midstat{1.1}{3.0}{6.5}{350 µs}{ink}
-  \midcap{1.1}{3.0}{6.5}{por llamada a \texttt{geofence\_check()} con 4 vértices}
-  \midstat{8.4}{3.0}{6.5}{833}{ink}
-  \midcap{8.4}{3.0}{6.5}{vértices hasta los 50 ms de RF-02; con 1024 vértices, 61,4 ms}
-  \midstat{1.1}{5.25}{6.5}{2,0–2,6 m}{ink}
-  \midcap{1.1}{5.25}{6.5}{exactitud estimada por el receptor, caminando a cielo abierto (79 posiciones, o «fixes»)}
-  \midstat{8.4}{5.25}{6.5}{54–136 s}{ink}
-  \midcap{8.4}{5.25}{6.5}{hasta la primera posición válida (fix) tras un arranque en frío; tres arranques}
-  \footer{mute}{Medido en el prototipo Thingy:91 X (nRF9151) · firmware: 94 268 B de flash y 19 776 B de RAM}{}
-\slideend\end{frame}
-
-% ------------------------------------------------------------------ 9 · benefit and competition
+% ------------------------------------------------------------------ 10 · manufacturing and commercial value
 \begin{frame}[plain]\slidebegin
   \bgrect{navy}
-  \eyebrow{amber}{B · BENEFICIO FRENTE AL COSTO}
-  \slidetitle{cream}{Cumple los 7 días sin sol con margen y duerme a solo 124 µA}
-  \bigstat{1.1}{3.2}{4.3}{7 días}{sin sol, con 1200 mAh: el requisito RNF-01 se cumple por diseño}{cream}
-  \bigstat{5.85}{3.2}{4.3}{40–190}{días de autonomía estimada con uso normal y sin sol}{cream}
-  \bigstat{10.6}{3.2}{4.3}{124 µA}{en sueño, calculados, con recarga solar MPPT}{cream}
-  \fill[amber] (1.1,6.55) rectangle ++(0.09,0.7);
-  \txt{1.45}{6.6}{12.5}{\sz{13}{16}\bfseries}{cream}{Precio sugerido del modelo básico: \$149.99}
-  \footer{steel}{Fuente: nota de aplicación, secciones 4.4 y 4.5 · datasheet comercial (precio sugerido)}{}
+  \eyebrow{amber}{PITCH · VALOR DE FABRICACIÓN Y VALOR COMERCIAL}
+  \slidetitle{cream}{Un collar de unos \$43 de fabricación y sin suscripción de datos}
+  \bigstat{1.1}{3.2}{4.3}{≈ \$43}{USD de costo de fabricación estimado por unidad, en un lote de 1000}{cream}
+  \bigstat{5.85}{3.2}{4.3}{\$149,99}{USD de precio sugerido del modelo básico con LoRa}{cream}
+  \bigstat{10.6}{3.2}{4.3}{\$0}{de suscripción de datos: LoRa a 915 MHz no depende de la cobertura celular}{cream}
+  \fill[amber] (1.1,6.55) rectangle ++(0.09,1.0);
+  \txt{1.45}{6.55}{12.5}{\sz{12}{15}\bfseries}{cream}{Además cumple 7 días sin sol, con 124 µA en sueño y recarga solar.}
+  \footer{steel}{Fuente: BOM, sección 4 (cifras estimadas, sin lista de precios) · datasheet comercial · PROJECT\_CONTEXT}{}
 \slideend\end{frame}
 
-% ------------------------------------------------------------------ 9b · competition vs the physical fence
+% ------------------------------------------------------------------ 11 · competition vs the physical fence
 \begin{frame}[plain]\slidebegin
   \bgrect{paper}
-  \eyebrow{amberdeep}{C · COMPETENCIA · FRENTE A LA CERCA FÍSICA}
+  \eyebrow{amberdeep}{PITCH · COMPETENCIA · FRENTE A LA CERCA FÍSICA}
   \slidetitle{ink}{Frente a la cerca física, el límite es software y el animal informa}
   \draw[fill=linelight,draw=linelight,rounded corners=3pt] (4.3,2.85) rectangle ++(4.6,0.65);
   \txt{4.5}{3.02}{4.2}{\sz{10}{12}\bfseries}{ink}{Cerca física}
@@ -300,19 +317,6 @@
   \fill[amberdeep] (1.1,7.3) rectangle ++(0.07,0.45);
   \txt{1.4}{7.3}{13.4}{\sz{11}{13}\bfseries}{ink}{La cerca física contiene; el collar además informa.}
   \footer{mute}{Fuente: nota de aplicación, secciones 2, 4 y 6 · datasheet comercial}{}
-\slideend\end{frame}
-
-% ------------------------------------------------------------------ 10 · NABC close
-\begin{frame}[plain]\slidebegin
-  \bgrect{amber}
-  \eyebrow{navy}{PROPUESTA DE VALOR · NABC}
-  \slidetitle{navy}{DR-VF-01 en cuatro frases}
-  \nabc{1.1}{N}{Necesidad}{Vigilar el ganado en grandes extensiones sin alambre ni red eléctrica.}{}
-  \nabc{4.65}{A}{Enfoque}{Collar con GNSS, ESP32-S3 y LoRa; batería central y dos cargadores.}{}
-  \nabc{8.2}{B}{Beneficio}{124 µA en sueño; 7 días sin sol exigidos y de 40 a 190 estimados.}{}
-  \nabc{11.75}{C}{Competencia}{Frente a la cerca física: límite en software y el animal informa.}{}
-  \txt{1.1}{7.3}{13.8}{\sz{15}{18}\bfseries}{navy}{Un diseño documentado de punta a punta.}
-  \footer{navy}{}{}
 \slideend\end{frame}
 
 \end{document}
