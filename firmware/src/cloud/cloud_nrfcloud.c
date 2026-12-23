@@ -6,10 +6,10 @@
  * call comes from one worker thread (see cloud.h), so the buffers are static
  * and nothing here is reentrant.
  *
- * GNSS and LTE share the modem: this adapter only activates LTE (functional
- * mode ACTIVATE_LTE, "without changing GNSS"), it never touches the GNSS
- * session, except while nRF Provisioning writes credentials, which needs the
- * radio fully off (see provisioning_event()).
+ * GNSS and LTE share the modem: this adapter only switches LTE on and off
+ * ("without changing GNSS"; off when cloud_open() fails with no network), it
+ * never touches the GNSS session, except while nRF Provisioning writes
+ * credentials, which needs the radio fully off (see provisioning_event()).
  */
 
 #include <errno.h>
@@ -443,7 +443,28 @@ static bool is_auth_error(int err)
 	return err == -EACCES || err == -ENOEXEC || err == -ECONNREFUSED;
 }
 
-int cloud_open(void)
+/*
+ * LTE and GNSS share the radio and searching for a network blocks the GNSS.
+ * Without a network, stop LTE until the next attempt (lte_attach() turns it
+ * on again) so the GNSS can get a fix.
+ */
+static void lte_release_if_unregistered(void)
+{
+	enum lte_lc_nw_reg_status status;
+	int err;
+
+	if (lte_lc_nw_reg_status_get(&status) == 0 && is_registered(status))
+		return;
+
+	err = lte_lc_func_mode_set(LTE_LC_FUNC_MODE_DEACTIVATE_LTE);
+	if (err != 0)
+		LOG_WRN("Could not stop LTE: %d", err);
+	else
+		LOG_INF("LTE off, the radio is free for the GNSS");
+}
+
+/* Every step of cloud_open(), in order. */
+static int open_link(void)
 {
 	int err;
 
@@ -484,6 +505,16 @@ int cloud_open(void)
 	LOG_INF("Connected to nRF Cloud");
 
 	return 0;
+}
+
+int cloud_open(void)
+{
+	int err = open_link();
+
+	if (err != 0)
+		lte_release_if_unregistered();
+
+	return err;
 }
 
 void cloud_close(void)

@@ -20,7 +20,7 @@
 LOG_MODULE_REGISTER(cloud_sync, LOG_LEVEL_INF);
 
 #define WORKER_PRIORITY        5   /* preemptible, below the application thread */
-#define OPEN_RETRY_MIN_S       30
+#define OPEN_RETRY_MIN_S       300 /* GNSS window after a failed LTE attempt */
 #define OPEN_RETRY_MAX_S       900
 #define MAX_CONSECUTIVE_ERRORS 3   /* then close and reconnect */
 #define INBOUND_DEPTH          1
