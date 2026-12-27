@@ -61,6 +61,7 @@ static struct k_msgq outbound_jobs;
 static K_THREAD_STACK_DEFINE(worker_stack, CONFIG_DRVF_CLOUD_THREAD_STACK_SIZE);
 
 static struct k_thread worker_thread;
+static bool started; /* the queues do not exist until then */
 
 /* Add the radio information, format the report and send it. */
 static int send_telemetry(const telemetry_t *queued)
@@ -203,7 +204,13 @@ int cloud_sync_start(void)
 
 	/* The name is a debug aid and is not available without CONFIG_THREAD_NAME. */
 	(void)k_thread_name_set(tid, "cloud_sync");
+	started = true;
 	return 0;
+}
+
+void cloud_sync_radio_off(void)
+{
+	cloud_radio_off();
 }
 
 bool cloud_sync_radio_was_reset(void)
@@ -215,7 +222,7 @@ int cloud_sync_get_fence(uint8_t *blob, size_t cap, size_t *len)
 {
 	struct fence_msg msg;
 
-	if (k_msgq_get(&inbound_fences, &msg, K_NO_WAIT) != 0)
+	if (!started || k_msgq_get(&inbound_fences, &msg, K_NO_WAIT) != 0)
 		return -EAGAIN;
 	if (msg.len > cap)
 		return -EMSGSIZE;
@@ -229,6 +236,8 @@ int cloud_sync_post_report(const uint8_t *blob, size_t len, uint32_t version, in
 {
 	struct job job = { .type = JOB_REPORT, .queued_ms = k_uptime_get() };
 
+	if (!started)
+		return 0;
 	if (len > sizeof(job.report.blob))
 		return -EMSGSIZE;
 
@@ -244,6 +253,9 @@ int cloud_sync_post_telemetry(const telemetry_t *report)
 {
 	struct job job = { .type = JOB_TELEMETRY, .queued_ms = k_uptime_get(),
 			   .telemetry = *report };
+
+	if (!started)
+		return 0;
 
 	/* The pointer would dangle in the other thread: the worker fills the field. */
 	job.telemetry.operator_id = NULL;

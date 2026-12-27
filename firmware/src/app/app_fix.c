@@ -84,7 +84,7 @@ void app_process_fix(struct app *app, const gnss_fix_t *fix)
 
 	if (app->state == APP_STATE_NO_FENCE) {
 		/* Without a stored or downloaded fence, the first fix defines one. */
-		if (!IS_ENABLED(CONFIG_DRVF_FENCE_AUTO_SQUARE))
+		if (!IS_ENABLED(CONFIG_DRVF_FENCE_AUTO_SQUARE) && !app->gps_only)
 			return;
 		if (app_use_square_fence(app, &point) != 0)
 			return;

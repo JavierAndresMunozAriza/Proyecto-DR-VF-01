@@ -62,6 +62,11 @@ int cloud_sync_post_report(const uint8_t *blob, size_t len, uint32_t version, in
 bool cloud_sync_radio_was_reset(void);
 
 /**
+ * @brief Turn the radio off before a reboot; works without cloud_sync_start()
+ */
+void cloud_sync_radio_off(void);
+
+/**
  * @brief Queue a telemetry report; the worker adds the radio information
  * @return 0 if queued; -ENOSPC if the queue is full (the report is dropped)
  */
@@ -95,6 +100,10 @@ static inline int cloud_sync_post_report(const uint8_t *blob, size_t len, uint32
 static inline bool cloud_sync_radio_was_reset(void)
 {
 	return false;
+}
+
+static inline void cloud_sync_radio_off(void)
+{
 }
 
 static inline int cloud_sync_post_telemetry(const telemetry_t *report)

@@ -16,6 +16,8 @@
  *  - DEMO: pressing the button plays a simulated walk across a fence around
  *    a fixed point, so the alert can be shown without GNSS signal (indoors).
  *    Pressing the button again leaves the demo.
+ *    The cloud build has no demo: the button switches between GNSS only and
+ *    LTE (radio_mode.h).
  * The duration of each geofence check is logged (RF-02 data on real hardware).
  *
  * PoC exception to the deep-sleep rule: the loop wakes every APP_TICK_MS to
@@ -37,6 +39,7 @@
 #include "geofence.h"
 #include "geofence_bench.h"
 #include "gnss.h"
+#include "radio_mode.h"
 #include "rgb_led.h"
 #include "timing.h"
 
@@ -94,7 +97,9 @@ static int init_modules(void)
 
 	ret = button_init();
 	if (ret < 0)
-		LOG_WRN("Button not available, demo mode disabled: %d", ret);
+		LOG_WRN("Button not available: %d", ret);
+
+	app.gps_only = radio_mode_load_gps_only();
 
 	store = fence_store();
 	if (IS_ENABLED(CONFIG_DRVF_FENCE_STORAGE) && store == NULL)
@@ -109,7 +114,7 @@ static int init_modules(void)
 
 	app_sync_load_stored_fence(&app);
 
-	ret = cloud_sync_start();
+	ret = app.gps_only ? 0 : cloud_sync_start();
 	if (ret < 0)
 		LOG_ERR("Cloud sync not started: %d", ret);
 
@@ -125,8 +130,12 @@ int app_run(void)
 		return ret;
 
 	while (true) {
-		if (button_pressed())
-			app_demo_toggle(&app);
+		if (button_pressed()) {
+			if (IS_ENABLED(CONFIG_DRVF_CLOUD))
+				radio_mode_switch();
+			else
+				app_demo_toggle(&app);
+		}
 
 		if (app.state == APP_STATE_DEMO) {
 			if (app.tick % APP_DEMO_STEP_TICKS == 0)

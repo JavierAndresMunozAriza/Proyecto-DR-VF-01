@@ -36,6 +36,9 @@ target_sources_ifdef(CONFIG_DRVF_GEOFENCE_BENCHMARK app PRIVATE
 )
 
 target_sources_ifdef(CONFIG_DRVF_CLOUD app PRIVATE
+	src/app/app_radio.c
 	src/cloud/cloud_nrfcloud.c
 	src/cloud/cloud_sync.c
+	src/storage/radio_store_settings.c
+	src/system/system_reboot.c
 )

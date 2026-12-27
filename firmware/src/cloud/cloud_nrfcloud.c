@@ -264,7 +264,9 @@ static int lte_attach(void)
 		if (waited_s == NETWORK_LOG_PERIOD_S && !diagnostics_done) {
 			diagnostics_done = true;
 			log_modem_diagnostics();
-			log_network_scan();
+			/* Off by default: it holds the modem for minutes, and the button with it. */
+			if (IS_ENABLED(CONFIG_DRVF_CLOUD_NETWORK_SCAN))
+				log_network_scan();
 		}
 		if (lte_lc_func_mode_get(&mode) != 0)
 			mode = LTE_LC_FUNC_MODE_POWER_OFF;
@@ -527,6 +529,14 @@ void cloud_close(void)
 	connected = false;
 }
 
+void cloud_radio_off(void)
+{
+	const int err = lte_lc_power_off();
+
+	if (err != 0)
+		LOG_WRN("Could not turn the modem off: %d", err);
+}
+
 /* Shadow report with the fence text, its version and what the device did with it. */
 static int format_fence_report(const char *fence_text, uint32_t version, int status)
 {
@@ -563,7 +573,11 @@ static void report_malformed_fence(void)
 	    format_fence_report(delta.fence, 0, FENCE_CODEC_ERR_FORMAT) != 0)
 		return;
 
-	(void)nrf_cloud_coap_shadow_state_update(report_buf);
+	/* Best effort: if it fails the same fence is downloaded again, so say why. */
+	const int err = nrf_cloud_coap_shadow_state_update(report_buf);
+
+	if (err != 0)
+		LOG_WRN("Could not report the malformed fence: %d", err);
 }
 
 /*

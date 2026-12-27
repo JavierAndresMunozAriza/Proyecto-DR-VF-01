@@ -91,6 +91,13 @@ config DRVF_CLOUD_REGISTER_TIMEOUT_S
 	int "Seconds to wait for the network registration"
 	default 300
 
+config DRVF_CLOUD_NETWORK_SCAN
+	bool "Scan for networks once when the registration is slow"
+	help
+	  Logs every operator the modem can see (AT+COPS=?). Debug feature: the
+	  command holds the modem for about 4 minutes, and the radio mode button
+	  waits for it.
+
 config DRVF_CLOUD_DATE_TIME_TIMEOUT_S
 	int "Seconds to wait for a valid date and time"
 	default 60

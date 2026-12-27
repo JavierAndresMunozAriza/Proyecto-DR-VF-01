@@ -100,6 +100,14 @@ int cloud_report_fence(const uint8_t *blob, size_t len, uint32_t version, int st
 int cloud_send_telemetry(const char *json);
 
 /**
+ * @brief Turn the radio off, LTE and GNSS, so the modem keeps its data across a reboot
+ *
+ * The exception to the one-thread rule: the application calls it right before
+ * it restarts the device.
+ */
+void cloud_radio_off(void);
+
+/**
  * @brief True once after the adapter switched the whole radio off
  *
  * First-time provisioning powers the radio off, which also stops the GNSS

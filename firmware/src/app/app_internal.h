@@ -32,6 +32,7 @@ struct app {
 	fence_manager_t fences;
 	enum app_state state;
 	bool gnss_ok;
+	bool gps_only; /* cloud build with LTE off, see radio_mode.h */
 
 	/* LED */
 	alert_color_t color; /* alert color while MONITORING or in the DEMO */

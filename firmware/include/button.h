@@ -23,6 +23,11 @@ extern "C" {
 int button_init(void);
 
 /**
+ * @brief True while the button is down
+ */
+bool button_held(void);
+
+/**
  * @brief Tell whether the button was pressed since the last call
  *
  * Consumes the press: it returns true once per press. Presses closer than

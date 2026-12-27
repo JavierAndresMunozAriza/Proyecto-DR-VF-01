@@ -51,6 +51,11 @@ int button_init(void)
 	return gpio_pin_interrupt_configure_dt(&button, GPIO_INT_EDGE_TO_ACTIVE);
 }
 
+bool button_held(void)
+{
+	return gpio_pin_get_dt(&button) > 0;
+}
+
 bool button_pressed(void)
 {
 	int64_t now_ms;
