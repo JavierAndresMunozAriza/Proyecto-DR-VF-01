@@ -263,7 +263,11 @@ static int lte_attach(void)
 	if (lte_lc_nw_reg_status_get(&status) == 0 && is_registered(status))
 		return 0;
 
-	LOG_INF("Waiting for the network (up to %d s)", CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S);
+	if (IS_ENABLED(CONFIG_DRVF_LTE_ONLY))
+		LOG_INF("Waiting for the network (no time limit)");
+	else
+		LOG_INF("Waiting for the network (up to %d s)",
+			CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S);
 	/* With DRVF_LTE_ONLY there is no time limit: LTE stays on and searching. */
 	for (int waited_s = 0; IS_ENABLED(CONFIG_DRVF_LTE_ONLY) ||
 			       waited_s < CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S;) {
@@ -342,7 +346,8 @@ static void provisioning_radio_off(void)
 {
 	enum lte_lc_func_mode mode;
 
-	gnss_was_active = lte_lc_func_mode_get(&mode) == 0 &&
+	/* The modem reports NORMAL with LTE alone, so the mode cannot tell by itself. */
+	gnss_was_active = !IS_ENABLED(CONFIG_DRVF_LTE_ONLY) && lte_lc_func_mode_get(&mode) == 0 &&
 			  (mode == LTE_LC_FUNC_MODE_ACTIVATE_GNSS ||
 			   mode == LTE_LC_FUNC_MODE_NORMAL);
 	if (gnss_was_active) {
