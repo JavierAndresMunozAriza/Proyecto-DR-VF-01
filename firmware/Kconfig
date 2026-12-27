@@ -91,6 +91,15 @@ config DRVF_CLOUD_REGISTER_TIMEOUT_S
 	int "Seconds to wait for the network registration"
 	default 300
 
+config DRVF_LTE_ONLY
+	bool "The LTE radio mode keeps the GNSS off and never stops searching"
+	select LTE_LC_PERIODIC_SEARCH_MODULE
+	help
+	  Field test of the coverage: in the LTE mode of the button the radio is
+	  used by LTE alone. The registration has no time limit and LTE is never
+	  turned off to leave the radio to the GNSS. Turn it off for a collar
+	  that must monitor the fence and talk to the cloud at the same time.
+
 config DRVF_CLOUD_NETWORK_SCAN
 	bool "Scan for networks once when the registration is slow"
 	help

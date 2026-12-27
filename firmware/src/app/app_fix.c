@@ -114,7 +114,7 @@ void app_log_search_progress(const struct app *app)
 			       app->state == APP_STATE_WAIT_FIX ||
 			       app->state == APP_STATE_FIX_LOST;
 
-	if (!searching || app->tick % APP_TICKS_PER_SECOND != 0)
+	if (!searching || app->gnss_off || app->tick % APP_TICKS_PER_SECOND != 0)
 		return;
 
 	if (gnss_ioctl(GNSS_IOCTL_GET_SATELLITES, &satellites) == 0)

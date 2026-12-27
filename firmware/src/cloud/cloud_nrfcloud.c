@@ -230,6 +230,17 @@ static void log_network_scan(void)
 		LOG_INF("Scan: %.*s", AT_SCAN_LOG_CHUNK, &resp[pos]);
 }
 
+/* The modem sleeps between its own searches when it finds no network: wake it. */
+static void search_again(void)
+{
+#if defined(CONFIG_DRVF_LTE_ONLY)
+	const int err = lte_lc_periodic_search_request();
+
+	if (err != 0)
+		LOG_WRN("Could not request a new network search: %d", err);
+#endif
+}
+
 /* Turn LTE on (GNSS is left as it is) and wait until the network accepts us. */
 static int lte_attach(void)
 {
@@ -253,9 +264,13 @@ static int lte_attach(void)
 		return 0;
 
 	LOG_INF("Waiting for the network (up to %d s)", CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S);
-	for (int waited_s = 0; waited_s < CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S;) {
-		const int step_s = MIN(NETWORK_LOG_PERIOD_S,
-				       CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S - waited_s);
+	/* With DRVF_LTE_ONLY there is no time limit: LTE stays on and searching. */
+	for (int waited_s = 0; IS_ENABLED(CONFIG_DRVF_LTE_ONLY) ||
+			       waited_s < CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S;) {
+		const int step_s = IS_ENABLED(CONFIG_DRVF_LTE_ONLY)
+					   ? NETWORK_LOG_PERIOD_S
+					   : MIN(NETWORK_LOG_PERIOD_S,
+						 CONFIG_DRVF_CLOUD_REGISTER_TIMEOUT_S - waited_s);
 
 		if (k_sem_take(&registered_sem, K_SECONDS(step_s)) == 0)
 			return 0;
@@ -276,6 +291,7 @@ static int lte_attach(void)
 		else
 			LOG_INF("Network: status not available, modem mode %d (%d s)", (int)mode,
 				waited_s);
+		search_again();
 	}
 
 	LOG_ERR("Network registration timed out");
@@ -476,8 +492,10 @@ static int open_link(void)
 	err = modem_ensure_init();
 	if (err == 0)
 		err = lte_attach();
-	if (err == 0)
+	if (err == 0) {
+		LOG_INF("LTE registered");
 		err = wait_date_time();
+	}
 	if (err == 0)
 		err = stack_init();
 	if (err != 0)
@@ -513,7 +531,7 @@ int cloud_open(void)
 {
 	int err = open_link();
 
-	if (err != 0)
+	if (err != 0 && !IS_ENABLED(CONFIG_DRVF_LTE_ONLY))
 		lte_release_if_unregistered();
 
 	return err;

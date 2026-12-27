@@ -33,6 +33,7 @@ struct app {
 	enum app_state state;
 	bool gnss_ok;
 	bool gps_only; /* cloud build with LTE off, see radio_mode.h */
+	bool gnss_off; /* cloud build with the radio given to LTE alone */
 
 	/* LED */
 	alert_color_t color; /* alert color while MONITORING or in the DEMO */

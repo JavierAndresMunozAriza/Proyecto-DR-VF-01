@@ -106,8 +106,9 @@ static int init_modules(void)
 		LOG_ERR("Fence storage not available, fences will not survive a reboot");
 	fence_manager_init(&app.fences, store);
 
-	app.gnss_ok = gnss_open() == 0;
-	if (!app.gnss_ok) {
+	app.gnss_off = IS_ENABLED(CONFIG_DRVF_LTE_ONLY) && !app.gps_only;
+	app.gnss_ok = !app.gnss_off && gnss_open() == 0;
+	if (!app.gnss_off && !app.gnss_ok) {
 		LOG_ERR("GNSS not available");
 		app_dispatch(&app, APP_EVENT_GNSS_FAILED);
 	}

@@ -23,24 +23,25 @@ fabricar a **finales de mayo de 2027**:
 
 El LTE y el GNSS comparten una sola radio: mientras el modem busca red, el
 receptor puede quedarse en 0 satelites. Por eso la version `0.3.1-cloud`
-prueba uno a la vez. El boton (el mismo que en la version sin nube activa el
+prueba uno a la vez. Desde `0.3.2-cloud` el modo LTE no enciende el GNSS ni apaga
+el LTE: busca red sin limite de tiempo. El boton (el mismo que en la version sin nube activa el
 demo) guarda el otro modo y reinicia la placa. No se ha probado en la placa.
 
 | Modo | LED al arrancar (2 s) | Que esperar al aire libre | Lineas utiles del log |
 |---|---|---|---|
 | Solo GNSS (por defecto) | blanco | Hasta unos 10 min quieta; con un fix se crea la cerca de 60 m y el LED queda verde | `satellites tracked`, `State ... -> ...` |
-| LTE | amarillo | Al menos 10 min | `cloud:` y `cloud_sync:` (`Cloud connected` si registra) |
+| LTE | amarillo | Al menos 10 min | `cloud:` y `cloud_sync:` (`LTE registered` si registra) |
 
 No compartas las lineas con coordenadas (`Fence created`, `fix ...`) ni el
 bloque `ATTESTATION TOKEN`.
 
 **Flashear desde un PC sin el SDK.** Baja `dfu_application.zip` del release
-`v0.3.1-cloud` en GitHub e instala nRF Connect for Desktop con la app
+`v0.3.2-cloud` en GitHub e instala nRF Connect for Desktop con la app
 Programmer. Con la Thingy apagada, manten el boton oprimido, enciendela y
 suelta (modo de recuperacion de MCUboot; Nordic llama SW3 a ese boton). En
 Programmer elige la Thingy:91 X, agrega el `.zip` y pulsa **Write** (si
 pregunta el destino, nRF91). El log se lee a 115200 baudios y la primera linea
-debe decir `0.3.1-cloud`.
+debe decir `0.3.2-cloud`.
 
 ## Preparacion
 
